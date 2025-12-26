@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+</head>
+<body>
+
+<h2>Employee Registration</h2>
+<form id="empForm">
+    <label>Employee ID:</label><br>
+    <input type="text" id="empId"><br>
+    <label>Name:</label><br>
+    <input type="text" id="name"><br>
+    <label>Email:</label><br>
+    <input type="text" id="email"><br>
+    <label>Location:</label><br>
+    <input type="text" id="location"><br><br>
+    <button type="submit">Save</button>
+</form>
+
+<hr>
+
+<h2>Find Employee by ID</h2>
+<form id="findForm">
+    <label>Employee ID:</label><br>
+    <input type="text" id="findId"><br><br>
+    <button type="submit">Find</button>
+</form>
+<div id="result"></div>
+
+<hr>
+
+<h2>Find All Employees</h2>
+<button id="findAllBtn">Find All</button>
+<div id="allResult"></div>
+
+<hr>
+
+<h2>Delete Employee by ID</h2>
+<form id="deleteForm">
+    <label>Employee ID:</label><br>
+    <input type="text" id="deleteId"><br><br>
+    <button type="submit">Delete</button>
+</form>
+
+<hr>
+
+<h2>Update Employee Name by ID</h2>
+<form id="updateForm">
+    <label>Employee ID:</label><br>
+    <input type="text" id="updateId"><br>
+    <label>New Name:</label><br>
+    <input type="text" id="updateName"><br><br>
+    <button type="submit">Update</button>
+</form>
+
+<script>
+    const baseUrl = "http://localhost:8080/employee";
+
+    // --- Save Employee ---
+    document.getElementById("empForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        fetch(`${baseUrl}/save`, {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                employeeId: document.getElementById("empId").value,
+                employeeName: document.getElementById("name").value,
+                employeeEmail: document.getElementById("email").value,
+                location: document.getElementById("location").value
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            alert("Employee Saved! ID: " + data.employeeId);
+            document.getElementById("empForm").reset();
+        })
+        .catch(err => console.error(err));
+    });
+
+    // --- Find by ID ---
+    document.getElementById("findForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const id = document.getElementById("findId").value;
+        fetch(`${baseUrl}/findById/${id}`)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById("result").innerHTML = `
+                <p>ID: ${data.employeeId}</p>
+                <p>Name: ${data.employeeName}</p>
+                <p>Email: ${data.employeeEmail}</p>
+                <p>Location: ${data.location}</p>`;
+        })
+        .catch(err => {
+            document.getElementById("result").innerHTML = `<p style="color:red;">Employee not found</p>`;
+        });
+    });
+
+    // --- Find All ---
+    document.getElementById("findAllBtn").addEventListener("click", function(){
+        fetch(`${baseUrl}/get`)
+        .then(r => r.json())
+        .then(data => {
+            let html = "<ul>";
+            data.forEach(emp => {
+                html += `<li>${emp.employeeId} - ${emp.employeeName} - ${emp.employeeEmail} - ${emp.location}</li>`;
+            });
+            html += "</ul>";
+            document.getElementById("allResult").innerHTML = html;
+        })
+        .catch(err => console.error(err));
+    });
+
+    // --- Delete by ID ---
+    document.getElementById("deleteForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const id = document.getElementById("deleteId").value;
+        fetch(`${baseUrl}/deleteEmployee/${id}`, { method: "DELETE" })
+        .then(r => r.text())
+        .then(msg => alert(msg))
+        .catch(err => console.error(err));
+    });
+
+    // --- Update Employee Name ---
+    document.getElementById("updateForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const id = document.getElementById("updateId").value;
+        const name = document.getElementById("updateName").value;
+        fetch(`${baseUrl}/update/${id}/${name}`, { method: "PUT" })
+        .then(r => r.text())
+        .then(msg => alert(msg))
+        .catch(err => console.error(err));
+    });
+</script>
+
+</body>
+</html>
